@@ -13,6 +13,9 @@ import { serverApi } from "@/lib/api-server";
 
 export const metadata: Metadata = {
   title: "Contact",
+  description:
+    "Get in touch with Ramduth Rajesh — email, GitHub, LinkedIn, or the contact form.",
+  alternates: { canonical: "/contact" },
 };
 
 export default async function ContactPage() {

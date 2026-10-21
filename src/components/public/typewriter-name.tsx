@@ -14,14 +14,28 @@ type Phase = "typing" | "holding" | "deleting";
  * Renders `name` with a live typewriter effect: types out, pauses, deletes,
  * and loops. The last word keeps the gradient accent. Falls back to the full
  * static name when the visitor prefers reduced motion.
+ *
+ * The full name is always server-rendered so crawlers (and the initial HTML)
+ * see a complete <h1>; the typing animation starts on mount.
  */
 export function TypewriterName({ name }: { name: string }) {
   const reduceMotion = useReducedMotion();
-  const [count, setCount] = useState(reduceMotion ? name.length : 0);
-  const [phase, setPhase] = useState<Phase>("typing");
+  const [count, setCount] = useState(name.length);
+  const [phase, setPhase] = useState<Phase | null>(
+    reduceMotion ? "holding" : null,
+  );
 
   useEffect(() => {
     if (reduceMotion) return;
+
+    // Server render showed the full name; restart from empty now that the
+    // page is interactive.
+    setCount(0);
+    setPhase("typing");
+  }, [reduceMotion]);
+
+  useEffect(() => {
+    if (phase === null || reduceMotion) return;
 
     let timeout: ReturnType<typeof setTimeout>;
 

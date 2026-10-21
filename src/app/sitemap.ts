@@ -5,18 +5,17 @@ import { serverApi } from "@/lib/api-server";
 
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   const projects = await serverApi.projects();
-  const now = new Date();
 
   return [
-    { url: siteConfig.url, lastModified: now, priority: 1 },
-    { url: `${siteConfig.url}/about`, lastModified: now, priority: 0.8 },
-    { url: `${siteConfig.url}/projects`, lastModified: now, priority: 0.9 },
+    { url: siteConfig.url, priority: 1, changeFrequency: "weekly" },
+    { url: `${siteConfig.url}/about`, priority: 0.8, changeFrequency: "monthly" },
+    { url: `${siteConfig.url}/projects`, priority: 0.9, changeFrequency: "weekly" },
     ...projects.map((p) => ({
       url: `${siteConfig.url}/projects/${p.slug}`,
-      lastModified: now,
       priority: 0.7,
+      changeFrequency: "monthly" as const,
     })),
-    { url: `${siteConfig.url}/contact`, lastModified: now, priority: 0.6 },
-    { url: `${siteConfig.url}/resume`, lastModified: now, priority: 0.5 },
+    { url: `${siteConfig.url}/contact`, priority: 0.6, changeFrequency: "yearly" },
+    { url: `${siteConfig.url}/resume`, priority: 0.5, changeFrequency: "monthly" },
   ];
 }

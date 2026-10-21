@@ -17,14 +17,12 @@ const geistMono = Geist_Mono({
 });
 
 export async function generateMetadata(): Promise<Metadata> {
-  const [settings, profile, siteConfig] = await Promise.all([
+  const [settings, siteConfig] = await Promise.all([
     serverApi.siteSettings(),
-    serverApi.profile(),
     serverApi.siteConfig(),
   ]);
   const title = settings.siteTitle || `${siteConfig.name} — ${siteConfig.role}`;
   const description = settings.metaDescription || siteConfig.tagline;
-  const socialImage = profile.imageUrl ?? undefined;
 
   return {
     metadataBase: new URL(siteConfig.url),
@@ -46,6 +44,29 @@ export async function generateMetadata(): Promise<Metadata> {
           "Portfolio",
         ],
     authors: [{ name: siteConfig.name }],
+    creator: siteConfig.name,
+    category: "technology",
+    alternates: {
+      canonical: "/",
+    },
+    // Explicitly welcome crawlers (default is index/follow, but being explicit
+    // protects the site if a future deploy accidentally strips these).
+    robots: {
+      index: true,
+      follow: true,
+      googleBot: {
+        index: true,
+        follow: true,
+        "max-image-preview": "large",
+        "max-snippet": -1,
+        "max-video-preview": -1,
+      },
+    },
+    // Google Search Console verification — set GOOGLE_SITE_VERIFICATION in the
+    // Netlify environment to the value Google gives you (see SEO_CHECKLIST.md).
+    verification: process.env.GOOGLE_SITE_VERIFICATION
+      ? { google: process.env.GOOGLE_SITE_VERIFICATION }
+      : undefined,
     openGraph: {
       type: "website",
       locale: "en_US",
@@ -53,13 +74,14 @@ export async function generateMetadata(): Promise<Metadata> {
       title,
       description,
       siteName: siteConfig.name,
-      images: socialImage ? [socialImage] : undefined,
+      // Generated 1200x630 card by src/app/og/route.tsx.
+      images: [{ url: "/og", width: 1200, height: 630, alt: title }],
     },
     twitter: {
-      card: socialImage ? "summary_large_image" : "summary",
+      card: "summary_large_image",
       title,
       description,
-      images: socialImage ? [socialImage] : undefined,
+      images: ["/og"],
     },
   };
 }

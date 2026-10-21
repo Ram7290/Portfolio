@@ -27,7 +27,13 @@ export const siteConfig: SiteConfig = {
   role: "Full Stack Developer",
   tagline:
     "Building modern, scalable and user-focused web applications with clean architecture and powerful technologies.",
-  url: process.env.NEXT_PUBLIC_SITE_URL ?? "http://localhost:3000",
+  // NEXT_PUBLIC_SITE_URL is the explicit setting. Netlify also exposes the
+  // site's own URL as `URL` during builds, which keeps the sitemap, canonical
+  // URLs and OG tags correct even if the env var is forgotten on the host.
+  url:
+    process.env.NEXT_PUBLIC_SITE_URL ??
+    process.env.URL ??
+    "http://localhost:3000",
   email: "ramduthrajesh1@gmail.com",
   location: "Available Worldwide (Remote)",
   availability: {

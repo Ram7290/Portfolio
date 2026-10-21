@@ -6,6 +6,9 @@ import { serverApi } from "@/lib/api-server";
 
 export const metadata: Metadata = {
   title: "Resume",
+  description:
+    "Résumé of Ramduth Rajesh, Full Stack Developer — skills, experience and education.",
+  alternates: { canonical: "/resume" },
 };
 
 export default async function ResumePage() {

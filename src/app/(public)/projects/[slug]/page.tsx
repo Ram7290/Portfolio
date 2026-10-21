@@ -17,11 +17,19 @@ export async function generateMetadata({
 }: PageProps<"/projects/[slug]">): Promise<Metadata> {
   const { slug } = await params;
   const project = await serverApi.projectBySlug(slug);
-  if (!project) return { title: "Project not found" };
+  if (!project) return { title: "Project not found", robots: { index: false } };
   return {
     title: project.title,
     description: project.shortDescription,
-    openGraph: project.thumbnailUrl ? { images: [project.thumbnailUrl] } : undefined,
+    alternates: { canonical: `/projects/${project.slug}` },
+    openGraph: {
+      type: "article",
+      title: project.title,
+      description: project.shortDescription,
+      images: project.thumbnailUrl
+        ? [{ url: project.thumbnailUrl, alt: `${project.title} thumbnail` }]
+        : undefined,
+    },
   };
 }
 

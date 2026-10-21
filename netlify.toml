@@ -1,0 +1,10 @@
+# Netlify deploy configuration for the Next.js portfolio.
+# Netlify auto-detects Next.js and installs @netlify/plugin-nextjs; this file
+# pins the same configuration explicitly.
+
+[build]
+  command = "npm run build"
+  publish = ".next"
+
+[[plugins]]
+  package = "@netlify/plugin-nextjs"

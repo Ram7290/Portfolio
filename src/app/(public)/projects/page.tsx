@@ -6,6 +6,9 @@ import { serverApi } from "@/lib/api-server";
 
 export const metadata: Metadata = {
   title: "Projects",
+  description:
+    "Web applications and projects built by Ramduth Rajesh — full stack apps, APIs and interface work.",
+  alternates: { canonical: "/projects" },
 };
 
 export default async function ProjectsPage() {

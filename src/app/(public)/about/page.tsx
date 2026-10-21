@@ -9,6 +9,9 @@ import { serverApi } from "@/lib/api-server";
 
 export const metadata: Metadata = {
   title: "About",
+  description:
+    "Who Ramduth Rajesh is — the skills, technologies, experience and education behind the portfolio.",
+  alternates: { canonical: "/about" },
 };
 
 export default async function AboutPage() {
