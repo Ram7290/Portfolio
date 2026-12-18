@@ -1,3 +1,6 @@
 [build.environment]
   NODE_VERSION = "22"
-  SECRETS_SCAN_OMIT_KEYS = "ADMIN_EMAIL,ADMIN_PASSWORD,AUTH_SECRET"
+  # ADMIN_* / AUTH_SECRET: server-only auth vars (Turbopack build cache is also disabled in next.config.ts).
+  # MONGODB_DB, NEXT_PUBLIC_SITE_URL, CLOUDINARY_CLOUD_NAME: public config values that legitimately
+  # appear in source, README, built HTML/SEO tags or public image URLs.
+  SECRETS_SCAN_OMIT_KEYS = "ADMIN_EMAIL,ADMIN_PASSWORD,AUTH_SECRET,MONGODB_DB,NEXT_PUBLIC_SITE_URL,CLOUDINARY_CLOUD_NAME"
