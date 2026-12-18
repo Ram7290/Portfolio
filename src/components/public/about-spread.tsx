@@ -1,14 +1,8 @@
 import Image from "next/image";
 
 import { EditorialHeader, Reveal } from "@/components/public/motion";
+import { resolvePortrait } from "@/lib/portrait";
 import type { Profile } from "@/types/portfolio";
-
-function initialsOf(name: string) {
-  const parts = name.trim().split(/\s+/).filter(Boolean);
-  if (parts.length === 0) return "";
-  const last = parts.length > 1 ? parts[parts.length - 1] : "";
-  return (parts[0][0] + (last[0] ?? "")).toUpperCase();
-}
 
 export function AboutSpread({
   profile,
@@ -19,6 +13,8 @@ export function AboutSpread({
   number?: string;
   showPortrait?: boolean;
 }) {
+  const portrait = resolvePortrait(profile.imageUrl);
+
   return (
     <section id="about" aria-label="About" className="scroll-mt-24">
       <EditorialHeader
@@ -60,25 +56,18 @@ export function AboutSpread({
           <aside className="lg:sticky lg:top-24">
             {showPortrait ? (
               <div className="relative mb-5 aspect-[4/5] overflow-hidden rounded-xl border border-border bg-[radial-gradient(circle_at_50%_36%,#ffe889_0%,#f6c63f_55%,#e4a812_100%)]">
-                {profile.imageUrl ? (
-                  <Image
-                    src={
-                      profile.imageUrl === "/Ram.png"
-                        ? "/Ram-grayscale.png"
-                        : profile.imageUrl
-                    }
-                    alt={`${profile.name} — profile photo`}
-                    fill
-                    sizes="(max-width: 1024px) 100vw, 360px"
-                    className="object-contain object-bottom p-2 drop-shadow-[0_24px_36px_rgba(0,0,0,0.28)]"
-                  />
-                ) : (
-                  <div className="flex size-full items-center justify-center">
-                    <span className="flex size-20 items-center justify-center rounded-2xl bg-primary/10 font-mono text-2xl font-semibold text-primary">
-                      {initialsOf(profile.name)}
-                    </span>
-                  </div>
-                )}
+                <Image
+                  src={portrait.src}
+                  alt={`${profile.name} — profile photo`}
+                  fill
+                  unoptimized={portrait.isLocal}
+                  sizes="(max-width: 1024px) 100vw, 360px"
+                  className={
+                    portrait.isCutout
+                      ? "object-contain object-bottom p-2 drop-shadow-[0_24px_36px_rgba(0,0,0,0.28)]"
+                      : "object-cover object-[50%_22%]"
+                  }
+                />
               </div>
             ) : null}
 

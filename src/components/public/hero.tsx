@@ -10,6 +10,7 @@ import {
   XSocialIcon,
 } from "@/components/public/brand-icons";
 import { Parallax } from "@/components/public/parallax";
+import { resolvePortrait } from "@/lib/portrait";
 import type { Profile, Skill, SocialLinkItem } from "@/types/portfolio";
 
 type IconComponent = ComponentType<SVGProps<SVGSVGElement>>;
@@ -35,13 +36,6 @@ const rise = (delay: number): CSSProperties => ({
   animationDelay: `${delay}ms`,
 });
 
-function initialsOf(name: string) {
-  const parts = name.trim().split(/\s+/).filter(Boolean);
-  if (parts.length === 0) return "";
-  const last = parts.length > 1 ? parts[parts.length - 1] : "";
-  return (parts[0][0] + (last[0] ?? "")).toUpperCase();
-}
-
 export function Hero({
   profile,
   socialLinks,
@@ -54,12 +48,7 @@ export function Hero({
   skills?: Skill[];
 }) {
   const firstName = profile.name.trim().split(/\s+/)[0] || profile.name;
-  const initials = initialsOf(profile.name);
-
-  const isDefaultCutout = profile.imageUrl === "/Ram.png";
-  const portraitSrc = isDefaultCutout
-    ? "/Ram-grayscale.png"
-    : (profile.imageUrl ?? null);
+  const portrait = resolvePortrait(profile.imageUrl);
 
   const socials = socialLinks.map((link) => ({
     icon: PLATFORM_ICONS[link.platform.toLowerCase()] ?? Globe,
@@ -229,26 +218,19 @@ export function Hero({
                   />
 
                   {/* Portrait — grayscale cutout stays permanent */}
-                  {portraitSrc ? (
-                    <Image
-                      src={portraitSrc}
-                      alt={`${profile.name} — portrait`}
-                      fill
-                      priority
-                      sizes="(max-width: 1024px) 360px, 400px"
-                      className={
-                        isDefaultCutout
-                          ? "relative z-10 object-contain object-bottom drop-shadow-[0_24px_40px_rgba(0,0,0,0.32)]"
-                          : "relative z-10 object-cover object-[50%_22%]"
-                      }
-                    />
-                  ) : (
-                    <div className="relative z-10 flex size-full items-center justify-center">
-                      <span className="font-display flex size-24 items-center justify-center rounded-2xl bg-primary/10 font-mono text-2xl font-semibold text-primary ring-1 ring-primary/20">
-                        {initials}
-                      </span>
-                    </div>
-                  )}
+                  <Image
+                    src={portrait.src}
+                    alt={`${profile.name} — portrait`}
+                    fill
+                    priority
+                    unoptimized={portrait.isLocal}
+                    sizes="(max-width: 1024px) 360px, 400px"
+                    className={
+                      portrait.isCutout
+                        ? "relative z-10 object-contain object-bottom drop-shadow-[0_24px_40px_rgba(0,0,0,0.32)]"
+                        : "relative z-10 object-cover object-[50%_22%]"
+                    }
+                  />
                 </div>
 
                 <div className="px-3 pt-4 pb-2">

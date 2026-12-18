@@ -11,6 +11,7 @@ import {
 } from "@/lib/placeholder-data";
 import { withDb } from "@/lib/mongodb";
 import { siteConfig as fallbackSiteConfig, type SiteConfig } from "@/lib/data";
+import { normalizeProfileImage } from "@/lib/portrait";
 import {
   EducationModel,
   ExperienceModel,
@@ -94,7 +95,12 @@ export async function getProfile(): Promise<Profile> {
   const doc = await withDb(async () =>
     ProfileModel.findOne().sort({ updatedAt: -1 }).lean(),
   );
-  return doc ? plain(doc) : placeholderProfile;
+  if (!doc) return placeholderProfile;
+  const profile = plain(doc) as Profile;
+  return {
+    ...profile,
+    imageUrl: normalizeProfileImage(profile.imageUrl),
+  };
 }
 
 export async function getSkills(): Promise<Skill[]> {
