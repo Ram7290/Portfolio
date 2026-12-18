@@ -2,14 +2,12 @@ import type { Metadata } from "next";
 import Image from "next/image";
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { ArrowLeft, ExternalLink, Lightbulb, Target, Trophy } from "lucide-react";
+import { ArrowLeft, ArrowUpRight, ExternalLink } from "lucide-react";
 
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
-import { Card, CardContent } from "@/components/ui/card";
-import { Separator } from "@/components/ui/separator";
-import { GitHubIcon } from "@/components/public/brand-icons";
 import { Reveal } from "@/components/public/motion";
+import { GitHubIcon } from "@/components/public/brand-icons";
 import { getProjectBySlug, getProjects } from "@/lib/content";
 import { placeholderProjects } from "@/lib/placeholder-data";
 
@@ -53,77 +51,95 @@ export default async function ProjectDetailPage({ params }: ProjectPageProps) {
   const others = all.filter((p) => p.slug !== slug).slice(0, 3);
 
   return (
-    <article className="mx-auto max-w-4xl px-4 pb-28 pt-28 sm:px-6 lg:px-8">
-      <Reveal>
-        <Button asChild variant="ghost" size="sm" className="-ml-2 mb-6">
-          <Link href="/projects">
-            <ArrowLeft data-icon="inline-start" />
-            All projects
-          </Link>
-        </Button>
+    <article className="mx-auto max-w-5xl px-4 pb-24 pt-8 sm:px-6 sm:pt-12 lg:px-8">
+      <Link
+        href="/projects"
+        className="inline-flex items-center gap-1.5 text-sm text-muted-foreground transition-colors hover:text-foreground"
+      >
+        <ArrowLeft className="size-4" aria-hidden="true" />
+        All projects
+      </Link>
 
+      <Reveal className="mt-6">
         <div className="flex flex-wrap items-center gap-2">
-          <Badge variant="secondary">{project.category}</Badge>
-          {project.featured ? <Badge>Featured</Badge> : null}
+          <Badge variant="secondary" className="rounded-md">
+            {project.category}
+          </Badge>
+          {project.featured ? (
+            <Badge className="rounded-md bg-primary/10 text-primary hover:bg-primary/10">
+              Featured
+            </Badge>
+          ) : null}
         </div>
 
-        <h1 className="mt-4 text-3xl font-semibold tracking-tight text-balance sm:text-4xl">
+        <h1 className="mt-4 max-w-3xl text-3xl font-semibold tracking-tight text-balance sm:text-4xl lg:text-5xl">
           {project.title}
         </h1>
-        <p className="mt-4 max-w-2xl text-base leading-relaxed text-muted-foreground sm:text-lg">
+        <p className="mt-4 max-w-2xl text-base leading-relaxed text-muted-foreground text-pretty sm:text-lg">
           {project.shortDescription}
         </p>
 
-        <div className="mt-6 flex flex-wrap gap-2">
-          {project.githubUrl ? (
-            <Button asChild variant="outline" size="sm">
-              <a href={project.githubUrl} target="_blank" rel="noopener noreferrer">
-                <GitHubIcon className="size-3.5" />
-                GitHub
+        <div className="mt-6 flex flex-wrap items-center gap-3">
+          {project.liveUrl ? (
+            <Button asChild className="h-10 px-4">
+              <a
+                href={project.liveUrl}
+                target="_blank"
+                rel="noopener noreferrer"
+              >
+                <ExternalLink data-icon="inline-start" />
+                Live Demo
               </a>
             </Button>
           ) : null}
-          {project.liveUrl ? (
-            <Button asChild size="sm">
-              <a href={project.liveUrl} target="_blank" rel="noopener noreferrer">
-                <ExternalLink data-icon="inline-end" />
-                Live Demo
+          {project.githubUrl ? (
+            <Button asChild variant="outline" className="h-10 px-4">
+              <a
+                href={project.githubUrl}
+                target="_blank"
+                rel="noopener noreferrer"
+              >
+                <GitHubIcon className="size-4" />
+                GitHub
               </a>
             </Button>
           ) : null}
         </div>
       </Reveal>
 
-      <Reveal delay={0.08} className="mt-10">
-        <div className="relative aspect-[16/9] overflow-hidden rounded-2xl border border-border/60">
+      <Reveal delay={0.06} className="mt-10">
+        <div className="relative aspect-[16/9] overflow-hidden rounded-2xl border border-border bg-muted shadow-card">
           {project.thumbnailUrl ? (
             <Image
               src={project.thumbnailUrl}
               alt={`${project.title} thumbnail`}
               fill
               priority
-              sizes="(max-width: 896px) 100vw, 896px"
+              sizes="(max-width: 1024px) 100vw, 960px"
               className="object-cover"
             />
           ) : (
             <div
               aria-hidden="true"
-              className="absolute inset-0 flex items-center justify-center thumb-placeholder"
+              className="flex size-full flex-col items-center justify-center gap-3 p-6"
             >
-              <span className="font-mono text-6xl font-semibold text-primary/25">
+              <span className="font-mono text-5xl font-semibold tracking-tight text-foreground/15 sm:text-6xl">
                 {project.title.slice(0, 2).toUpperCase()}
+              </span>
+              <span className="text-sm text-muted-foreground">
+                {project.technologies[0] ?? project.category}
               </span>
             </div>
           )}
         </div>
       </Reveal>
 
-      <div className="mt-12 grid gap-10 lg:grid-cols-[1fr_280px]">
-        <div className="space-y-10">
+      <div className="mt-12 grid gap-10 lg:grid-cols-[1fr_280px] lg:gap-12">
+        <div className="space-y-8">
           <Reveal>
             <section aria-label="Overview">
               <h2 className="text-xl font-semibold tracking-tight">Overview</h2>
-              <p className="mt-3 leading-relaxed text-muted-foreground text-pretty">
+              <p className="mt-3 leading-7 text-muted-foreground text-pretty">
                 {project.description}
               </p>
             </section>
@@ -131,32 +147,26 @@ export default async function ProjectDetailPage({ params }: ProjectPageProps) {
 
           {project.problem ? (
             <Reveal>
-              <section aria-label="The problem" className="flex gap-4">
-                <span className="flex size-9 shrink-0 items-center justify-center rounded-lg bg-primary/10 text-primary ring-1 ring-primary/20">
-                  <Target className="size-4" aria-hidden="true" />
-                </span>
-                <div>
-                  <h2 className="text-xl font-semibold tracking-tight">The problem</h2>
-                  <p className="mt-2 leading-relaxed text-muted-foreground text-pretty">
-                    {project.problem}
-                  </p>
-                </div>
+              <section aria-label="The problem">
+                <h2 className="text-xl font-semibold tracking-tight">
+                  The problem
+                </h2>
+                <p className="mt-3 leading-7 text-muted-foreground text-pretty">
+                  {project.problem}
+                </p>
               </section>
             </Reveal>
           ) : null}
 
           {project.solution ? (
             <Reveal>
-              <section aria-label="The solution" className="flex gap-4">
-                <span className="flex size-9 shrink-0 items-center justify-center rounded-lg bg-primary/10 text-primary ring-1 ring-primary/20">
-                  <Lightbulb className="size-4" aria-hidden="true" />
-                </span>
-                <div>
-                  <h2 className="text-xl font-semibold tracking-tight">The solution</h2>
-                  <p className="mt-2 leading-relaxed text-muted-foreground text-pretty">
-                    {project.solution}
-                  </p>
-                </div>
+              <section aria-label="The solution">
+                <h2 className="text-xl font-semibold tracking-tight">
+                  The solution
+                </h2>
+                <p className="mt-3 leading-7 text-muted-foreground text-pretty">
+                  {project.solution}
+                </p>
               </section>
             </Reveal>
           ) : null}
@@ -164,18 +174,20 @@ export default async function ProjectDetailPage({ params }: ProjectPageProps) {
           {project.features.length > 0 ? (
             <Reveal>
               <section aria-label="Features">
-                <h2 className="text-xl font-semibold tracking-tight">Features</h2>
+                <h2 className="text-xl font-semibold tracking-tight">
+                  Features
+                </h2>
                 <ul className="mt-4 space-y-2.5">
                   {project.features.map((feature, i) => (
                     <li
                       key={i}
-                      className="flex gap-3 text-muted-foreground"
+                      className="flex gap-3 text-[15px] leading-6 text-muted-foreground"
                     >
                       <span
                         aria-hidden="true"
-                        className="mt-[9px] size-1.5 shrink-0 rounded-full bg-primary/70"
+                        className="mt-2 size-1.5 shrink-0 rounded-full bg-primary/70"
                       />
-                      {feature}
+                      <span>{feature}</span>
                     </li>
                   ))}
                 </ul>
@@ -186,8 +198,10 @@ export default async function ProjectDetailPage({ params }: ProjectPageProps) {
           {project.challenges ? (
             <Reveal>
               <section aria-label="Challenges">
-                <h2 className="text-xl font-semibold tracking-tight">Challenges</h2>
-                <p className="mt-3 leading-relaxed text-muted-foreground text-pretty">
+                <h2 className="text-xl font-semibold tracking-tight">
+                  Challenges
+                </h2>
+                <p className="mt-3 leading-7 text-muted-foreground text-pretty">
                   {project.challenges}
                 </p>
               </section>
@@ -196,62 +210,92 @@ export default async function ProjectDetailPage({ params }: ProjectPageProps) {
 
           {project.results ? (
             <Reveal>
-              <section aria-label="Results" className="flex gap-4">
-                <span className="flex size-9 shrink-0 items-center justify-center rounded-lg bg-primary/10 text-primary ring-1 ring-primary/20">
-                  <Trophy className="size-4" aria-hidden="true" />
-                </span>
-                <div>
-                  <h2 className="text-xl font-semibold tracking-tight">Results</h2>
-                  <p className="mt-2 leading-relaxed text-muted-foreground text-pretty">
-                    {project.results}
-                  </p>
-                </div>
+              <section aria-label="Results">
+                <h2 className="text-xl font-semibold tracking-tight">
+                  Results
+                </h2>
+                <p className="mt-3 leading-7 text-muted-foreground text-pretty">
+                  {project.results}
+                </p>
               </section>
             </Reveal>
           ) : null}
         </div>
 
-        <aside aria-label="Project details" className="lg:sticky lg:top-24 lg:self-start">
-          <Reveal delay={0.1}>
-            <Card className="border-border/60 bg-card/50 backdrop-blur">
-              <CardContent className="p-6">
-                <h2 className="text-sm font-semibold">Technologies</h2>
-                <ul className="mt-3 flex flex-wrap gap-1.5">
-                  {project.technologies.map((tech) => (
-                    <li key={tech}>
-                      <Badge variant="outline" className="text-xs">
+        <aside
+          aria-label="Project details"
+          className="lg:sticky lg:top-24 lg:self-start"
+        >
+          <Reveal delay={0.08}>
+            <div className="rounded-xl border border-border bg-card/90 p-6 shadow-card backdrop-blur-xl">
+              <h2 className="text-sm font-semibold tracking-tight">
+                Project details
+              </h2>
+              <dl className="mt-4 space-y-4 text-sm">
+                <div>
+                  <dt className="text-xs font-medium text-muted-foreground">
+                    Category
+                  </dt>
+                  <dd className="mt-1 font-medium">{project.category}</dd>
+                </div>
+                <div>
+                  <dt className="text-xs font-medium text-muted-foreground">
+                    Status
+                  </dt>
+                  <dd className="mt-1 flex items-center gap-2 font-medium">
+                    <span
+                      aria-hidden="true"
+                      className="size-1.5 rounded-full bg-emerald-500"
+                    />
+                    {project.liveUrl ? "Live" : "In development"}
+                  </dd>
+                </div>
+                <div>
+                  <dt className="text-xs font-medium text-muted-foreground">
+                    Tech stack
+                  </dt>
+                  <dd className="mt-2 flex flex-wrap gap-1.5">
+                    {project.technologies.map((tech) => (
+                      <span
+                        key={tech}
+                        className="rounded-md border border-border bg-secondary/60 px-2 py-0.5 text-xs text-muted-foreground"
+                      >
                         {tech}
-                      </Badge>
-                    </li>
-                  ))}
-                </ul>
-                <Separator className="my-5" />
-                <h2 className="text-sm font-semibold">Category</h2>
-                <p className="mt-1.5 text-sm text-muted-foreground">
-                  {project.category}
-                </p>
-              </CardContent>
-            </Card>
+                      </span>
+                    ))}
+                  </dd>
+                </div>
+              </dl>
+            </div>
           </Reveal>
         </aside>
       </div>
 
       {others.length > 0 ? (
-        <div className="mt-20">
-          <h2 className="text-lg font-semibold tracking-tight">More projects</h2>
+        <div className="mt-16 border-t border-border pt-10">
+          <h2 className="text-xl font-semibold tracking-tight">
+            More projects
+          </h2>
           <div className="mt-5 grid gap-4 sm:grid-cols-3">
             {others.map((p) => (
               <Link
                 key={p.slug}
                 href={`/projects/${p.slug}`}
-                className="group rounded-xl border border-border/60 bg-card/50 p-4 backdrop-blur transition-colors hover:border-primary/30"
+                className="group rounded-xl border border-border bg-card p-5 shadow-card transition-all duration-300 hover:-translate-y-0.5 hover:border-foreground/20 hover:shadow-card-hover"
               >
-                <p className="text-sm font-medium transition-colors group-hover:text-primary">
+                <p className="text-[15px] font-semibold tracking-tight transition-colors group-hover:text-primary">
                   {p.title}
                 </p>
-                <p className="mt-1.5 line-clamp-2 text-xs leading-relaxed text-muted-foreground">
+                <p className="mt-1.5 line-clamp-2 text-sm leading-relaxed text-muted-foreground">
                   {p.shortDescription}
                 </p>
+                <span className="mt-3 inline-flex items-center gap-1 text-sm font-medium text-primary">
+                  View project
+                  <ArrowUpRight
+                    aria-hidden="true"
+                    className="size-4 transition-transform group-hover:translate-x-0.5 group-hover:-translate-y-0.5"
+                  />
+                </span>
               </Link>
             ))}
           </div>

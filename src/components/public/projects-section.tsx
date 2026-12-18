@@ -2,13 +2,10 @@
 
 import Image from "next/image";
 import Link from "next/link";
-import { AnimatePresence, motion, useReducedMotion } from "motion/react";
-import { ArrowUpRight, ExternalLink } from "lucide-react";
+import { ArrowRight, ExternalLink } from "lucide-react";
 import { useState } from "react";
 
-import { Badge } from "@/components/ui/badge";
-import { Card, CardContent, CardFooter } from "@/components/ui/card";
-import { Reveal, SectionHeading } from "@/components/public/motion";
+import { Reveal } from "@/components/public/motion";
 import { GitHubIcon } from "@/components/public/brand-icons";
 import type { Project, ProjectCategory } from "@/types/portfolio";
 
@@ -20,31 +17,25 @@ const FILTERS: Array<{ value: ProjectCategory | "All"; label: string }> = [
   { value: "Other", label: "Other" },
 ];
 
-function ProjectImage({
-  project,
-  className,
-}: {
-  project: Project;
-  className?: string;
-}) {
+function ProjectCover({ project }: { project: Project }) {
   if (project.thumbnailUrl) {
     return (
       <Image
         src={project.thumbnailUrl}
         alt={`${project.title} thumbnail`}
         fill
-        sizes="(max-width: 768px) 100vw, 33vw"
-        className={`object-cover transition-transform duration-500 group-hover:scale-105 ${className ?? ""}`}
+        sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 33vw"
+        className="object-cover transition-transform duration-500 group-hover:scale-[1.02]"
       />
     );
   }
-  // Generated placeholder art until a thumbnail is uploaded
+
   return (
     <div
       aria-hidden="true"
-      className={`absolute inset-0 flex items-center justify-center thumb-placeholder opacity-90 ${className ?? ""}`}
+      className="flex size-full min-h-[180px] items-center justify-center"
     >
-      <span className="font-mono text-4xl font-semibold text-primary/25">
+      <span className="font-mono text-4xl font-semibold tracking-tight text-foreground/15">
         {project.title.slice(0, 2).toUpperCase()}
       </span>
     </div>
@@ -53,157 +44,137 @@ function ProjectImage({
 
 export function ProjectsSection({ projects }: { projects: Project[] }) {
   const [filter, setFilter] = useState<ProjectCategory | "All">("All");
-  const reduceMotion = useReducedMotion();
 
   const visible =
     filter === "All" ? projects : projects.filter((p) => p.category === filter);
 
   return (
     <section id="projects" aria-label="Projects" className="scroll-mt-20">
-      <SectionHeading
-        eyebrow="Projects"
-        title="Selected work"
-        description="Things I've designed, built, and shipped — with the reasoning behind them."
-      />
-
-      {/* Filter bar */}
-      <Reveal className="mt-8">
-        <div
-          role="tablist"
-          aria-label="Filter projects by category"
-          className="flex flex-wrap items-center justify-center gap-2"
-        >
-          {FILTERS.map(({ value, label }) => {
-            const active = filter === value;
-            return (
-              <button
-                key={value}
-                role="tab"
-                aria-selected={active}
-                onClick={() => setFilter(value)}
-                className={`relative rounded-full px-4 py-1.5 text-sm font-medium transition-colors ${
-                  active
-                    ? "text-primary-foreground"
-                    : "text-muted-foreground hover:text-foreground"
-                }`}
-              >
-                {active && (
-                  <motion.span
-                    layoutId="project-filter-pill"
-                    className="absolute inset-0 rounded-full bg-primary"
-                    transition={
-                      reduceMotion
-                        ? { duration: 0 }
-                        : { type: "spring", bounce: 0.2, duration: 0.5 }
-                    }
-                  />
-                )}
-                <span className="relative">{label}</span>
-              </button>
-            );
-          })}
+      <Reveal>
+        <div className="flex flex-wrap items-center justify-between gap-4">
+          <div
+            role="group"
+            aria-label="Filter projects by category"
+            className="flex flex-wrap items-center gap-2"
+          >
+            {FILTERS.map(({ value, label }) => {
+              const active = filter === value;
+              return (
+                <button
+                  key={value}
+                  type="button"
+                  aria-pressed={active}
+                  onClick={() => setFilter(value)}
+                  className={`rounded-full border px-3.5 py-1.5 text-sm font-medium transition-colors ${
+                    active
+                      ? "border-primary bg-primary text-primary-foreground shadow-sm shadow-primary/25"
+                      : "border-border bg-card text-muted-foreground hover:border-foreground/20 hover:text-foreground"
+                  }`}
+                >
+                  {label}
+                </button>
+              );
+            })}
+          </div>
+          <p className="hidden text-xs text-muted-foreground sm:block">
+            Showing {visible.length} of {projects.length}
+          </p>
         </div>
       </Reveal>
 
-      <motion.ul layout className="mt-10 grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
-        <AnimatePresence mode="popLayout">
-          {visible.map((project) => (
-            <motion.li
-              key={project.slug}
-              layout
-              initial={reduceMotion ? false : { opacity: 0, scale: 0.96 }}
-              animate={{ opacity: 1, scale: 1 }}
-              exit={reduceMotion ? undefined : { opacity: 0, scale: 0.96 }}
-              transition={{ duration: reduceMotion ? 0 : 0.3 }}
-            >
-              <Card className="group h-full overflow-hidden border-border/60 bg-card/50 backdrop-blur transition-all hover:-translate-y-1 hover:border-primary/30 hover:shadow-lg">
-                <Link
-                  href={`/projects/${project.slug}`}
-                  className="flex h-full flex-col"
-                  aria-label={`Open project: ${project.title}`}
-                >
-                  <div className="relative aspect-[16/10] overflow-hidden border-b border-border/60">
-                    <ProjectImage project={project} />
-                    <div className="absolute inset-0 bg-gradient-to-t from-background/60 via-transparent to-transparent opacity-0 transition-opacity duration-300 group-hover:opacity-100" />
-                    <Badge className="absolute left-3 top-3 border-primary/20 bg-background/70 backdrop-blur text-foreground">
-                      {project.category}
-                    </Badge>
-                    {project.featured ? (
-                      <Badge className="absolute right-3 top-3 bg-primary/90 backdrop-blur">
-                        Featured
-                      </Badge>
+      <ul className="mt-8 grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
+        {visible.map((project, i) => (
+          <Reveal as="li" key={project.slug} delay={Math.min(i * 0.04, 0.12)}>
+            <article className="group flex h-full flex-col overflow-hidden rounded-xl border border-border bg-card shadow-card transition-all duration-300 hover:-translate-y-1 hover:border-foreground/20 hover:shadow-card-hover">
+              <Link
+                href={`/projects/${project.slug}`}
+                aria-label={`Open project: ${project.title}`}
+                className="relative block aspect-[16/10] overflow-hidden border-b border-border bg-muted"
+              >
+                <ProjectCover project={project} />
+              </Link>
+
+              <div className="flex flex-1 flex-col p-5">
+                <div className="flex items-center justify-between gap-3">
+                  <span className="text-xs font-medium text-primary">
+                    {project.category}
+                  </span>
+                  {project.featured ? (
+                    <span className="rounded-md bg-primary/10 px-2 py-0.5 text-[11px] font-medium text-primary">
+                      Featured
+                    </span>
+                  ) : null}
+                </div>
+
+                <h3 className="mt-2 text-lg font-semibold tracking-tight text-balance">
+                  <Link
+                    href={`/projects/${project.slug}`}
+                    className="transition-colors hover:text-primary"
+                  >
+                    {project.title}
+                  </Link>
+                </h3>
+
+                <p className="mt-2 line-clamp-3 flex-1 text-sm leading-relaxed text-muted-foreground">
+                  {project.shortDescription}
+                </p>
+
+                {project.technologies.length > 0 ? (
+                  <ul className="mt-4 flex flex-wrap gap-1.5">
+                    {project.technologies.slice(0, 4).map((tech) => (
+                      <li
+                        key={tech}
+                        className="rounded-md border border-border bg-secondary/60 px-2 py-0.5 text-xs text-muted-foreground"
+                      >
+                        {tech}
+                      </li>
+                    ))}
+                    {project.technologies.length > 4 ? (
+                      <li className="rounded-md border border-border bg-secondary/60 px-2 py-0.5 text-xs text-muted-foreground">
+                        +{project.technologies.length - 4}
+                      </li>
                     ) : null}
-                  </div>
+                  </ul>
+                ) : null}
 
-                  <CardContent className="flex flex-1 flex-col p-5">
-                    <h3 className="font-semibold tracking-tight transition-colors group-hover:text-primary">
-                      {project.title}
-                    </h3>
-                    <p className="mt-2 line-clamp-2 flex-1 text-sm leading-relaxed text-muted-foreground">
-                      {project.shortDescription}
-                    </p>
-                    <ul className="mt-4 flex flex-wrap gap-1.5">
-                      {project.technologies.slice(0, 4).map((tech) => (
-                        <li key={tech}>
-                          <Badge variant="outline" className="text-xs">
-                            {tech}
-                          </Badge>
-                        </li>
-                      ))}
-                      {project.technologies.length > 4 ? (
-                        <li>
-                          <Badge variant="outline" className="text-xs">
-                            +{project.technologies.length - 4}
-                          </Badge>
-                        </li>
-                      ) : null}
-                    </ul>
-                  </CardContent>
-
-                  <CardFooter className="border-t border-border/60 p-4">
-                    <span className="inline-flex items-center gap-1.5 text-sm font-medium text-primary">
-                      View details
-                      <ArrowUpRight className="size-3.5 transition-transform group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
-                    </span>
-                    <span className="ml-auto flex items-center gap-1">
-                      {project.githubUrl ? (
-                        <span
-                          role="link"
-                          aria-label="View on GitHub"
-                          tabIndex={-1}
-                          className="flex size-8 items-center justify-center rounded-md text-muted-foreground transition-colors hover:bg-muted hover:text-foreground"
-                          onClick={(e) => {
-                            e.preventDefault();
-                            if (project.githubUrl)
-                              window.open(project.githubUrl, "_blank", "noopener");
-                          }}
-                        >
-                          <GitHubIcon className="size-4" />
-                        </span>
-                      ) : null}
-                      {project.liveUrl ? (
-                        <span
-                          role="link"
-                          aria-label="View live demo"
-                          tabIndex={-1}
-                          className="flex size-8 items-center justify-center rounded-md text-muted-foreground transition-colors hover:bg-muted hover:text-foreground"
-                          onClick={(e) => {
-                            e.preventDefault();
-                            if (project.liveUrl)
-                              window.open(project.liveUrl, "_blank", "noopener");
-                          }}
-                        >
-                          <ExternalLink className="size-4" />
-                        </span>
-                      ) : null}
-                    </span>
-                  </CardFooter>
-                </Link>
-              </Card>
-            </motion.li>
-          ))}
-        </AnimatePresence>
-      </motion.ul>
+                <div className="mt-5 flex items-center justify-between gap-4 border-t border-border pt-4">
+                  <Link
+                    href={`/projects/${project.slug}`}
+                    className="inline-flex items-center gap-1 text-sm font-medium text-primary hover:underline"
+                  >
+                    View details
+                    <ArrowRight className="size-4" aria-hidden="true" />
+                  </Link>
+                  <span className="flex items-center gap-1">
+                    {project.githubUrl ? (
+                      <a
+                        href={project.githubUrl}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        aria-label={`${project.title} on GitHub`}
+                        className="flex size-8 items-center justify-center rounded-md text-muted-foreground transition-colors hover:bg-secondary hover:text-foreground"
+                      >
+                        <GitHubIcon className="size-4" />
+                      </a>
+                    ) : null}
+                    {project.liveUrl ? (
+                      <a
+                        href={project.liveUrl}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        aria-label={`${project.title} live demo`}
+                        className="flex size-8 items-center justify-center rounded-md text-muted-foreground transition-colors hover:bg-secondary hover:text-foreground"
+                      >
+                        <ExternalLink className="size-4" />
+                      </a>
+                    ) : null}
+                  </span>
+                </div>
+              </div>
+            </article>
+          </Reveal>
+        ))}
+      </ul>
 
       {visible.length === 0 ? (
         <p className="mt-12 text-center text-sm text-muted-foreground">

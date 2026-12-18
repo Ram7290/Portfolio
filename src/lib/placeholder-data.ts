@@ -24,7 +24,7 @@ export const placeholderProfile: Profile = {
     "My focus is the modern JavaScript ecosystem: React and Next.js on the frontend, Node.js and REST APIs on the backend, with MongoDB and SQL databases underneath. I value clear architecture, typed code, and shipping things that actually work.",
     "Beyond writing code, I'm interested in developer experience, performance, and building products that feel effortless to use.",
   ],
-  imageUrl: null,
+  imageUrl: "/Ram.png",
   location: "Available Worldwide (Remote)",
   email: "ramduthrajesh1@gmail.com",
   available: true,

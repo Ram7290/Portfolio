@@ -1,12 +1,11 @@
 import { Hero } from "@/components/public/hero";
-import { BentoAbout } from "@/components/public/bento-about";
+import { AboutSpread } from "@/components/public/about-spread";
 import { SkillsSection } from "@/components/public/skills-section";
 import { ExperienceSection } from "@/components/public/experience-section";
 import { FeaturedProjects } from "@/components/public/featured-projects";
 import { ServicesSection } from "@/components/public/services-section";
 import { EducationSection } from "@/components/public/education-section";
 import { ResumeCta } from "@/components/public/resume-cta";
-import { SectionIndex } from "@/components/public/motion";
 import {
   getEducation,
   getExperience,
@@ -37,16 +36,6 @@ export default async function HomePage() {
   const resumeUrl =
     settings.resumeEnabled && settings.resumeUrl ? settings.resumeUrl : "";
 
-  const indexSections = [
-    { id: "home", label: "Top" },
-    { id: "about", label: "About" },
-    { id: "skills", label: "Skills" },
-    { id: "experience", label: "Experience" },
-    ...(featured.length ? [{ id: "featured", label: "Work" }] : []),
-    { id: "services", label: "Services" },
-    { id: "education", label: "Education" },
-  ];
-
   return (
     <>
       <Hero
@@ -57,16 +46,18 @@ export default async function HomePage() {
         }}
         socialLinks={social}
         resumeUrl={resumeUrl}
+        skills={skills}
       />
-      <SectionIndex sections={indexSections} />
-      <div className="mx-auto max-w-6xl space-y-16 px-4 pb-28 sm:px-6 lg:space-y-20 lg:px-8">
-        <BentoAbout profile={profile} skills={skills} />
-        <SkillsSection skills={skills} number="02" />
-        <ExperienceSection items={experience} number="03" />
-        <FeaturedProjects projects={featured} number="04" />
-        <ServicesSection services={services} number="05" />
-        <EducationSection items={education} number="06" />
-        <ResumeCta resumeUrl={resumeUrl} enabled={Boolean(resumeUrl)} />
+      <div className="mx-auto max-w-6xl px-4 pb-24 sm:px-6 lg:px-8">
+        <AboutSpread profile={profile} />
+        <div className="mt-20 space-y-20 lg:mt-24 lg:space-y-24">
+          <SkillsSection skills={skills} number="02" />
+          <ExperienceSection items={experience} number="03" />
+          <FeaturedProjects projects={featured} number="04" />
+          <ServicesSection services={services} number="05" />
+          <EducationSection items={education} number="06" />
+          <ResumeCta resumeUrl={resumeUrl} enabled={Boolean(resumeUrl)} />
+        </div>
       </div>
     </>
   );

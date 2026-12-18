@@ -45,11 +45,7 @@ export const siteConfig: SiteConfig = {
 export type NavItem = { label: string; href: string };
 
 export const navItems: NavItem[] = [
-  { label: "Home", href: "/#home" },
+  { label: "Work", href: "/projects" },
   { label: "About", href: "/about" },
-  { label: "Skills", href: "/#skills" },
-  { label: "Experience", href: "/#experience" },
-  { label: "Projects", href: "/projects" },
-  { label: "Services", href: "/#services" },
   { label: "Contact", href: "/contact" },
 ];

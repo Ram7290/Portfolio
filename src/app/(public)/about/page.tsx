@@ -1,10 +1,10 @@
 import type { Metadata } from "next";
 
-import { AboutSection } from "@/components/public/about-section";
+import { AboutSpread } from "@/components/public/about-spread";
 import { SkillsSection } from "@/components/public/skills-section";
 import { ExperienceSection } from "@/components/public/experience-section";
 import { EducationSection } from "@/components/public/education-section";
-import { SectionHeading } from "@/components/public/motion";
+import { PageHeader } from "@/components/public/motion";
 import {
   getEducation,
   getExperience,
@@ -32,17 +32,18 @@ export default async function AboutPage() {
   ]);
 
   return (
-    <div className="mx-auto max-w-6xl px-4 pb-28 pt-28 sm:px-6 lg:px-8">
-      <SectionHeading
-        eyebrow="About"
-        title={`Hi, I'm ${profile.name.split(" ")[0]}`}
+    <div className="mx-auto max-w-6xl px-4 pb-24 pt-12 sm:px-6 sm:pt-16 lg:px-8">
+      <PageHeader
+        label="About"
+        meta={profile.role}
+        title={`Hi, I'm ${profile.name.split(" ")[0]}.`}
         description={profile.tagline}
       />
-      <div className="mt-16 space-y-24">
-        <AboutSection profile={profile} />
-        <SkillsSection skills={skills} />
-        <ExperienceSection items={experience} />
-        <EducationSection items={education} />
+      <div className="mt-12 space-y-16 lg:mt-16 lg:space-y-20">
+        <AboutSpread profile={profile} number="01" showPortrait />
+        <SkillsSection skills={skills} number="02" />
+        <ExperienceSection items={experience} number="03" />
+        <EducationSection items={education} number="04" />
       </div>
     </div>
   );

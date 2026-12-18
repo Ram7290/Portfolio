@@ -85,7 +85,8 @@ export function ContactForm() {
           <Input
             id="contact-name"
             autoComplete="name"
-            placeholder="Enter your name"
+            placeholder="Your name"
+            className="h-10 bg-white/80 shadow-sm dark:bg-background/40"
             aria-invalid={Boolean(errors.name)}
             {...register("name", {
               required: "Please enter your name.",
@@ -105,7 +106,8 @@ export function ContactForm() {
             id="contact-email"
             type="email"
             autoComplete="email"
-            placeholder="Enter your email address"
+            placeholder="you@example.com"
+            className="h-10 bg-white/80 shadow-sm dark:bg-background/40"
             aria-invalid={Boolean(errors.email)}
             {...register("email", {
               required: "Please enter your email.",
@@ -128,6 +130,7 @@ export function ContactForm() {
         <Input
           id="contact-subject"
           placeholder="What's this about?"
+          className="h-10 bg-white/80 shadow-sm dark:bg-background/40"
           aria-invalid={Boolean(errors.subject)}
           {...register("subject", {
             required: "Please enter a subject.",
@@ -146,7 +149,8 @@ export function ContactForm() {
         <Textarea
           id="contact-message"
           rows={6}
-          placeholder="Tell me about your project or question…"
+          placeholder="Tell me about your project or question..."
+          className="min-h-32 bg-white/80 shadow-sm dark:bg-background/40"
           aria-invalid={Boolean(errors.message)}
           {...register("message", {
             required: "Please enter a message.",
@@ -168,24 +172,29 @@ export function ContactForm() {
       </div>
 
       {submitted ? (
-        <p role="status" className="text-sm text-emerald-500">
+        <p role="status" className="text-sm text-emerald-600 dark:text-emerald-400">
           Your message has been received — thank you!
         </p>
       ) : null}
 
-      <Button
-        type="submit"
-        size="lg"
-        disabled={pending}
-        className="w-full sm:w-auto"
-      >
-        {pending ? (
-          <LoaderCircle className="size-4 animate-spin" />
-        ) : (
-          <Send data-icon="inline-start" />
-        )}
-        {pending ? "Sending…" : "Send Message"}
-      </Button>
+      <div className="flex flex-wrap items-center gap-4 pt-1">
+        <Button
+          type="submit"
+          size="lg"
+          disabled={pending}
+          className="h-10 px-4 shadow-sm shadow-primary/25 transition-all duration-200 hover:-translate-y-0.5 hover:shadow-md hover:shadow-primary/30"
+        >
+          {pending ? (
+            <LoaderCircle className="size-4 animate-spin" />
+          ) : (
+            <Send data-icon="inline-start" />
+          )}
+          {pending ? "Sending..." : "Send Message"}
+        </Button>
+        <p className="text-xs text-muted-foreground">
+          Usually answered within a couple of days.
+        </p>
+      </div>
     </form>
   );
 }
