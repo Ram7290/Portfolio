@@ -8,3 +8,4 @@ export { ContactMessageModel } from "./ContactMessage";
 export { SocialLinkModel } from "./SocialLink";
 export { SiteSettingsModel } from "./SiteSettings";
 export { AdminModel } from "./Admin";
+export { EmbeddingModel } from "./Embedding";

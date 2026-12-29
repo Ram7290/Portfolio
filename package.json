@@ -10,7 +10,13 @@
     "build": "next build",
     "start": "next start",
     "lint": "eslint",
-    "seed": "tsx scripts/seed.ts"
+    "seed": "tsx scripts/seed.ts",
+    "ai:extract": "tsx scripts/ai-extract.ts",
+    "ai:embed": "tsx scripts/ai-embed.ts",
+    "ai:index": "tsx scripts/ai-index.ts",
+    "ai:search": "tsx scripts/ai-search.ts",
+    "ai:ask": "tsx scripts/ai-ask.ts",
+    "ai:test": "tsx scripts/ai-test.ts"
   },
   "dependencies": {
     "bcryptjs": "^3.0.3",

@@ -1,5 +1,6 @@
 import type { ReactNode } from "react";
 
+import { ChatWidget } from "@/components/public/chat-widget";
 import { SiteFooter } from "@/components/public/site-footer";
 import { SiteHeader } from "@/components/public/site-header";
 import {
@@ -22,6 +23,7 @@ export default async function PublicLayout({ children }: { children: ReactNode }
       <main id="main" className="flex-1">
         {children}
       </main>
+      <ChatWidget />
       <SiteFooter config={config} socialLinks={socialLinks} />
     </>
   );
