@@ -18,8 +18,6 @@ const embeddingSchema = new Schema<StoredEmbedding>(
   { timestamps: true },
 );
 
-embeddingSchema.index({ type: 1 });
-
 export const EmbeddingModel: Model<StoredEmbedding> =
   (mongoose.models.Embedding as Model<StoredEmbedding>) ??
   mongoose.model<StoredEmbedding>("Embedding", embeddingSchema);

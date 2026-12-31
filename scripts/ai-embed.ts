@@ -1,7 +1,7 @@
 import { loadEnvFiles } from "./lib/load-env";
 
 import { extractPortfolioChunks } from "../src/lib/ai/extract";
-import { getAiConfig } from "../src/lib/ai/config";
+import { getAiConfig, getActiveEmbedModel } from "../src/lib/ai/config";
 import { embedTexts } from "../src/lib/ai/ollama";
 import {
   placeholderEducation,
@@ -21,8 +21,13 @@ async function main() {
   loadEnvFiles();
 
   const config = getAiConfig();
-  console.log(`Ollama URL:     ${config.ollamaBaseUrl}`);
-  console.log(`Embedding model: ${config.embedModel}\n`);
+  console.log(`AI provider:     ${config.provider}`);
+  if (config.provider === "gemini") {
+    console.log(`Gemini embed model: ${getActiveEmbedModel()}\n`);
+  } else {
+    console.log(`Ollama URL:      ${config.ollamaBaseUrl}`);
+    console.log(`Embedding model: ${config.embedModel}\n`);
+  }
 
   const chunks = extractPortfolioChunks({
     profile: placeholderProfile,

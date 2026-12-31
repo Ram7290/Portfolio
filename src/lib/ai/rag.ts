@@ -1,4 +1,4 @@
-import { getAiConfig } from "@/lib/ai/config";
+import { getActiveChatModel } from "@/lib/ai/config";
 import {
   chatComplete,
   chatStream,
@@ -117,7 +117,7 @@ export async function answerQuestion(
   // deterministically instead of tempting the small LLM to use outside knowledge.
   const { topK = 5, minScore = 0.42, types } = options;
   const search = await semanticSearch(cleaned, { topK, minScore, types });
-  const model = getAiConfig().chatModel;
+  const model = getActiveChatModel();
 
   if (search.results.length === 0) {
     return {
@@ -163,7 +163,7 @@ export async function streamAnswerQuestion(
 ): Promise<RagStreamAnswer> {
   const cleaned = validateQuestion(question);
   const { topK = 5, minScore = 0.42, types, temperature = 0.1, signal } = options;
-  const model = getAiConfig().chatModel;
+  const model = getActiveChatModel();
 
   const search = await semanticSearch(cleaned, { topK, minScore, types });
   const sources = toSources(search.results);

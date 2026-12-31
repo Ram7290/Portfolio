@@ -1,4 +1,4 @@
-import { OllamaError } from "@/lib/ai/ollama";
+import { AiProviderError } from "@/lib/ai/errors";
 import { answerQuestion, streamAnswerQuestion } from "@/lib/ai/rag";
 import { checkRateLimit, getClientKey } from "@/lib/ai/rate-limit";
 
@@ -125,10 +125,10 @@ export async function POST(request: Request) {
       { status: 200 },
     );
   } catch (error) {
-    if (error instanceof OllamaError) {
-      console.error("[api/ai/chat] Ollama error:", error.message);
+    if (error instanceof AiProviderError) {
+      console.error("[api/ai/chat] AI provider error:", error.message);
       return jsonError(
-        "The AI assistant is currently unavailable. Make sure the local AI service is running and try again.",
+        "The AI assistant is currently unavailable. Please try again shortly.",
         503,
       );
     }

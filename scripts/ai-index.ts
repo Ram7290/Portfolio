@@ -29,7 +29,7 @@ async function main() {
 
   // Import env-dependent modules only after .env is loaded so mongodb.ts
   // sees MONGODB_URI from the start.
-  const [{ getAiConfig }, { extractPortfolioChunks }, { embedTexts }, { loadPortfolioSnapshot }, { getAllEmbeddings, replaceEmbeddings }] =
+  const [{ getAiConfig, getActiveEmbedModel }, { extractPortfolioChunks }, { embedTexts }, { loadPortfolioSnapshot }, { getAllEmbeddings, replaceEmbeddings }] =
     await Promise.all([
       import("../src/lib/ai/config"),
       import("../src/lib/ai/extract"),
@@ -39,8 +39,16 @@ async function main() {
     ]);
 
   const config = getAiConfig();
-  console.log(`Ollama URL:      ${config.ollamaBaseUrl}`);
-  console.log(`Embedding model: ${config.embedModel}\n`);
+  const embedModel = getActiveEmbedModel();
+  console.log(`AI provider:     ${config.provider}`);
+  if (config.provider === "gemini") {
+    console.log(
+      `Embedding model: ${embedModel} (${config.geminiEmbedDimensions} dims)\n`,
+    );
+  } else {
+    console.log(`Ollama URL:      ${config.ollamaBaseUrl}`);
+    console.log(`Embedding model: ${embedModel}\n`);
+  }
 
   console.log("1. Loading portfolio snapshot...");
   const snapshot = await loadPortfolioSnapshot();
@@ -80,7 +88,7 @@ async function main() {
     href: item.href ?? null,
     metadata: item.metadata ?? {},
     vector: vectors[index],
-    model: config.embedModel,
+    model: embedModel,
     dimensions: vectors[index].length,
     contentHash: hashText(item.text),
   }));
@@ -112,8 +120,10 @@ async function main() {
   console.log("\nIndex complete.");
 }
 
-main().catch((error) => {
-  console.error("\nIndexing failed:");
-  console.error(error instanceof Error ? error.message : error);
-  process.exit(1);
-});
+main()
+  .then(() => process.exit(0))
+  .catch((error) => {
+    console.error("\nIndexing failed:");
+    console.error(error instanceof Error ? error.message : error);
+    process.exit(1);
+  });

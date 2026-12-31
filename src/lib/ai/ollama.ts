@@ -1,13 +1,15 @@
 import { getAiConfig } from "@/lib/ai/config";
+import { AiProviderError } from "@/lib/ai/errors";
 
 /**
- * Thin client for the local Ollama HTTP API.
+ * AI provider facade.
  *
- * We use native fetch instead of adding an SDK dependency, keeping the AI
- * layer easy to understand and lightweight for an 8 GB laptop.
+ * The default/local provider is Ollama; when AI_PROVIDER=gemini, the same
+ * exported functions dispatch to the Gemini provider (see gemini.ts) so the
+ * RAG pipeline, scripts and widget stay provider-agnostic.
  */
 
-export class OllamaError extends Error {
+export class OllamaError extends AiProviderError {
   constructor(message: string) {
     super(message);
     this.name = "OllamaError";
@@ -71,6 +73,11 @@ function validateVector(vector: unknown, index: number): number[] {
 export async function embedTexts(inputs: string[]): Promise<number[][]> {
   if (inputs.length === 0) return [];
 
+  if (getAiConfig().provider === "gemini") {
+    const { geminiEmbedTexts } = await import("@/lib/ai/gemini");
+    return geminiEmbedTexts(inputs);
+  }
+
   const { embedModel } = getAiConfig();
   const payloadInput = inputs.length === 1 ? inputs[0] : inputs;
 
@@ -120,6 +127,11 @@ export async function chatComplete(
   messages: OllamaChatMessage[],
   options: ChatCompleteOptions = {},
 ): Promise<string> {
+  if (getAiConfig().provider === "gemini") {
+    const { geminiChatComplete } = await import("@/lib/ai/gemini");
+    return geminiChatComplete(messages, options);
+  }
+
   const { chatModel } = getAiConfig();
   const { temperature = 0.2, numCtx = 4096 } = options;
 
@@ -162,6 +174,12 @@ export async function* chatStream(
   messages: OllamaChatMessage[],
   options: ChatStreamOptions = {},
 ): AsyncGenerator<string> {
+  if (getAiConfig().provider === "gemini") {
+    const { geminiChatStream } = await import("@/lib/ai/gemini");
+    yield* geminiChatStream(messages, options);
+    return;
+  }
+
   const { ollamaBaseUrl, chatModel, requestTimeoutMs } = getAiConfig();
   const { temperature = 0.2, numCtx = 4096, signal } = options;
 
