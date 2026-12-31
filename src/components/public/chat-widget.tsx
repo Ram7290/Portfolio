@@ -1,6 +1,12 @@
 "use client";
 
-import { useEffect, useRef, useState, type FormEvent } from "react";
+import {
+  useEffect,
+  useRef,
+  useState,
+  type FormEvent,
+  type ReactNode,
+} from "react";
 import Link from "next/link";
 import {
   ArrowUpRight,
@@ -51,6 +57,212 @@ interface StreamEvent {
   error?: string;
   model?: string;
   sources?: ChatSource[];
+}
+
+function isSafeHref(href: string): boolean {
+  return /^https?:\/\//i.test(href) || href.startsWith("/") || href.startsWith("#");
+}
+
+function renderInlineMarkdown(text: string, keyPrefix: string): ReactNode[] {
+  const nodes: ReactNode[] = [];
+  const pattern =
+    /\*\*[^*]+\*\*|`[^`]+`|\[[^\]]+\]\([^)]+\)|https?:\/\/[^\s<>)]+/g;
+  let lastIndex = 0;
+  let nodeIndex = 0;
+  let match: RegExpExecArray | null;
+
+  while ((match = pattern.exec(text)) !== null) {
+    if (match.index > lastIndex) {
+      nodes.push(text.slice(lastIndex, match.index));
+    }
+
+    const token = match[0];
+    const key = `${keyPrefix}-${nodeIndex++}`;
+
+    if (token.startsWith("**") && token.endsWith("**")) {
+      nodes.push(
+        <strong key={key} className="font-semibold text-foreground">
+          {token.slice(2, -2)}
+        </strong>,
+      );
+    } else if (token.startsWith("`") && token.endsWith("`")) {
+      nodes.push(
+        <code
+          key={key}
+          className="rounded bg-muted px-1 py-0.5 font-mono text-[0.85em]"
+        >
+          {token.slice(1, -1)}
+        </code>,
+      );
+    } else if (token.startsWith("[")) {
+      const linkMatch = token.match(/^\[([^\]]+)\]\(([^)]+)\)$/);
+      if (linkMatch) {
+        const [, label, href] = linkMatch;
+        if (isSafeHref(href)) {
+          const external = /^https?:\/\//i.test(href);
+          nodes.push(
+            <a
+              key={key}
+              href={href}
+              target={external ? "_blank" : undefined}
+              rel={external ? "noopener noreferrer" : undefined}
+              className="font-medium text-primary underline decoration-primary/40 underline-offset-2 hover:decoration-primary"
+            >
+              {label}
+            </a>,
+          );
+        } else {
+          nodes.push(token);
+        }
+      } else {
+        nodes.push(token);
+      }
+    } else {
+      let url = token;
+      let trailing = "";
+      while (/[.,;:!?]$/.test(url)) {
+        trailing = url.slice(-1) + trailing;
+        url = url.slice(0, -1);
+      }
+      if (isSafeHref(url)) {
+        nodes.push(
+          <a
+            key={key}
+            href={url}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="font-medium break-all text-primary underline decoration-primary/40 underline-offset-2 hover:decoration-primary"
+          >
+            {url}
+          </a>,
+        );
+      } else {
+        nodes.push(token);
+      }
+      if (trailing) nodes.push(trailing);
+    }
+
+    lastIndex = pattern.lastIndex;
+  }
+
+  if (lastIndex < text.length) {
+    nodes.push(text.slice(lastIndex));
+  }
+
+  return nodes;
+}
+
+/**
+ * Small, safe Markdown renderer for assistant answers:
+ * bold, inline code, links, bullet/numbered lists and headings.
+ * Builds React nodes directly (no dangerouslySetInnerHTML).
+ */
+function renderMarkdown(content: string): ReactNode[] {
+  const lines = content.replace(/\r\n/g, "\n").split("\n");
+  const blocks: ReactNode[] = [];
+  let lineIndex = 0;
+  let blockIndex = 0;
+
+  const isBullet = (line: string) => /^\s*[-*•]\s+/.test(line);
+  const isNumbered = (line: string) => /^\s*\d+[.)]\s+/.test(line);
+  const isHeading = (line: string) => /^\s*#{1,6}\s+/.test(line);
+
+  while (lineIndex < lines.length) {
+    const line = lines[lineIndex];
+    if (!line.trim()) {
+      lineIndex += 1;
+      continue;
+    }
+
+    if (isBullet(line)) {
+      const items: string[] = [];
+      while (lineIndex < lines.length) {
+        const bulletMatch = lines[lineIndex].match(/^\s*[-*•]\s+(.*)$/);
+        if (bulletMatch) {
+          items.push(bulletMatch[1]);
+          lineIndex += 1;
+        } else if (
+          items.length > 0 &&
+          lines[lineIndex].trim() &&
+          /^\s{2,}/.test(lines[lineIndex])
+        ) {
+          items[items.length - 1] += ` ${lines[lineIndex].trim()}`;
+          lineIndex += 1;
+        } else {
+          break;
+        }
+      }
+      const key = `ul-${blockIndex++}`;
+      blocks.push(
+        <ul
+          key={key}
+          className="my-1 list-disc space-y-1 pl-4 marker:text-primary/70"
+        >
+          {items.map((item, index) => (
+            <li key={index}>{renderInlineMarkdown(item, `${key}-${index}`)}</li>
+          ))}
+        </ul>,
+      );
+      continue;
+    }
+
+    if (isNumbered(line)) {
+      const items: string[] = [];
+      while (lineIndex < lines.length) {
+        const numberMatch = lines[lineIndex].match(/^\s*\d+[.)]\s+(.*)$/);
+        if (numberMatch) {
+          items.push(numberMatch[1]);
+          lineIndex += 1;
+        } else {
+          break;
+        }
+      }
+      const key = `ol-${blockIndex++}`;
+      blocks.push(
+        <ol
+          key={key}
+          className="my-1 list-decimal space-y-1 pl-4 marker:text-primary/70"
+        >
+          {items.map((item, index) => (
+            <li key={index}>{renderInlineMarkdown(item, `${key}-${index}`)}</li>
+          ))}
+        </ol>,
+      );
+      continue;
+    }
+
+    const headingMatch = line.match(/^\s*#{1,6}\s+(.*)$/);
+    if (headingMatch) {
+      const key = `h-${blockIndex++}`;
+      blocks.push(
+        <p key={key} className="mt-2 font-semibold text-foreground">
+          {renderInlineMarkdown(headingMatch[1], key)}
+        </p>,
+      );
+      lineIndex += 1;
+      continue;
+    }
+
+    const paragraphLines: string[] = [];
+    while (
+      lineIndex < lines.length &&
+      lines[lineIndex].trim() &&
+      !isBullet(lines[lineIndex]) &&
+      !isNumbered(lines[lineIndex]) &&
+      !isHeading(lines[lineIndex])
+    ) {
+      paragraphLines.push(lines[lineIndex].trim());
+      lineIndex += 1;
+    }
+    const key = `p-${blockIndex++}`;
+    blocks.push(
+      <p key={key} className="leading-relaxed">
+        {renderInlineMarkdown(paragraphLines.join(" "), key)}
+      </p>,
+    );
+  }
+
+  return blocks;
 }
 
 export function ChatWidget() {
@@ -261,7 +473,7 @@ export function ChatWidget() {
           role="dialog"
           aria-label="Ask about Ramduth"
           aria-modal="false"
-          className="animate-in fade-in slide-in-from-bottom-2 fixed right-4 bottom-24 left-4 z-[70] flex h-[min(34rem,calc(100svh-7rem))] flex-col overflow-hidden rounded-2xl border border-border bg-card/95 shadow-card backdrop-blur-xl duration-200 sm:right-6 sm:left-auto sm:w-[380px]"
+          className="animate-in fade-in slide-in-from-bottom-2 fixed right-3 bottom-[calc(9rem+env(safe-area-inset-bottom))] left-3 z-[70] flex h-[min(34rem,calc(100dvh-12rem))] flex-col overflow-hidden rounded-2xl border border-border bg-card/95 shadow-card backdrop-blur-xl duration-200 sm:right-6 sm:left-auto sm:w-[380px]"
         >
           {/* Header */}
           <div className="flex items-center gap-3 border-b border-border px-4 py-3">
@@ -302,7 +514,7 @@ export function ChatWidget() {
           {/* Messages */}
           <div
             ref={listRef}
-            className="flex-1 space-y-4 overflow-y-auto overscroll-contain px-4 py-4"
+            className="min-h-0 flex-1 space-y-4 overflow-y-auto overscroll-contain px-4 py-4"
             aria-live="polite"
           >
             {messages.length === 0 ? (
@@ -353,22 +565,22 @@ export function ChatWidget() {
                     </span>
                     <div className="min-w-0 flex-1">
                       <div
-                        className={`max-w-[95%] rounded-2xl rounded-tl-md border px-3.5 py-2.5 text-sm leading-relaxed whitespace-pre-wrap ${
+                        className={`max-w-[95%] rounded-2xl rounded-tl-md border px-3.5 py-2.5 text-sm leading-relaxed break-words ${
                           message.error
                             ? "border-destructive/30 bg-destructive/5 text-destructive"
                             : "border-border bg-background/70 text-foreground"
                         }`}
                       >
                         {message.content ? (
-                          <>
-                            {message.content}
+                          <div className="space-y-1.5">
+                            {renderMarkdown(message.content)}
                             {message.pending ? (
                               <span
                                 aria-hidden="true"
-                                className="ml-0.5 inline-block h-4 w-1.5 translate-y-0.5 animate-pulse rounded-full bg-primary"
+                                className="inline-block h-3.5 w-1.5 translate-y-0.5 animate-pulse rounded-full bg-primary"
                               />
                             ) : null}
-                          </>
+                          </div>
                         ) : message.error ? (
                           message.error
                         ) : (
@@ -442,7 +654,7 @@ export function ChatWidget() {
                 maxLength={1000}
                 disabled={streaming}
                 autoComplete="off"
-                className="h-10 min-w-0 flex-1 rounded-xl border border-input bg-background/70 px-3 text-sm outline-none transition-colors placeholder:text-muted-foreground focus-visible:border-primary focus-visible:ring-3 focus-visible:ring-ring/30 disabled:opacity-60"
+                className="h-10 min-w-0 flex-1 rounded-xl border border-input bg-background/70 px-3 text-base outline-none transition-colors placeholder:text-muted-foreground focus-visible:border-primary focus-visible:ring-3 focus-visible:ring-ring/30 disabled:opacity-60 sm:text-sm"
               />
               {streaming ? (
                 <button
@@ -480,7 +692,7 @@ export function ChatWidget() {
         aria-label={open ? "Close AI assistant" : "Open AI assistant"}
         aria-expanded={open}
         aria-controls="ai-chat-panel"
-        className="fixed right-4 bottom-5 z-[70] flex size-12 items-center justify-center rounded-full bg-primary text-primary-foreground shadow-lg shadow-primary/30 transition-all duration-200 hover:-translate-y-0.5 hover:shadow-xl sm:right-6 sm:bottom-6"
+        className="fixed right-4 bottom-[calc(5rem+env(safe-area-inset-bottom))] z-[70] flex size-12 items-center justify-center rounded-full bg-primary text-primary-foreground shadow-lg shadow-primary/30 transition-all duration-200 hover:-translate-y-0.5 hover:shadow-xl sm:right-6"
       >
         {open ? (
           <X className="size-5" aria-hidden="true" />
